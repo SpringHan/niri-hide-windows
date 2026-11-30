@@ -1,5 +1,7 @@
 # Niri-Hide-Windows
 
+[English](./README.md) | 中文文档
+
 通过将窗口移动到名为 `stash` 的工作区，在 [niri](https://github.com/YaLTeR/niri) 中隐藏窗口；
 恢复时使用 `fuzzel` 选择窗口，`restore-first` 则会直接恢复当前工作区最早隐藏的窗口（如果
 没有，则恢复追踪文件中最上面的窗口）。

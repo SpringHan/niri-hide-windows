@@ -1,5 +1,7 @@
 # Niri-Hide-Windows
 
+English | [中文文档](./README.zh.md)
+
 Hide and restore windows in [niri](https://github.com/YaLTeR/niri) by moving them to a
 named `stash` workspace. Restoring is a `fuzzel` picker; `restore-first` brings back the
 oldest window hidden from the current workspace, falling back to the oldest tracked window,
