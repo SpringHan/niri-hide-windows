@@ -56,9 +56,9 @@ the move could hide a window without leaving any trace.
    - other tracked windows in hide order, then untracked stash windows.
 6. Run `fuzzel --dmenu0 --index --no-sort --only-match` over NUL-separated titles.
 7. Cancel or Escape exits without moving a window. Selecting `-------` does the same.
-   Selecting a window moves it to the current workspace with focus following it, removes
-   its record, and saves state. Pruning above may already have updated the tracking file
-   before the picker appears.
+   Selecting a window moves it to the current workspace, explicitly focuses it, removes its
+   record, and saves state. Pruning above may already have updated the tracking file before
+   the picker appears.
 
 `--dmenu0` is used because window titles can contain newlines; NUL separation keeps one
 title per entry. `--index` maps the selection back to the generated entry, so duplicate
@@ -68,9 +68,13 @@ titles remain unambiguous. `--no-sort` preserves the required grouping.
 
 1. Read workspaces and windows, and prune records to windows still in stash.
 2. Select the first record in hide order whose original workspace matches the focused
-   workspace.
-3. Move that window to the current workspace, remove its record, and save state. If no
-   record matches, do nothing and exit successfully.
+   workspace. If none matches, select the first record in the tracking file.
+3. Move and focus that window, remove its record, and save state. If the tracking file has
+   no usable record, do nothing and exit successfully.
+
+`move-window-to-workspace --focus true` only keeps the focus on the moved window if it was
+already focused. A window coming out of stash is not focused, so both restore commands run
+`focus-window` explicitly after the move.
 
 ## Tracking file
 

@@ -43,8 +43,8 @@ ID and original workspace are recorded in `/tmp/niri-hide-windows` first.
 
 Lists every window currently in `stash` with `fuzzel`. Windows that were hidden from the
 current workspace appear first, separated from the rest by `-------`. Selecting the
-separator cancels the operation. The chosen window is moved back to the current workspace
-and removed from the tracking file.
+separator cancels the operation. The chosen window is moved back to the current workspace,
+focused, and removed from the tracking file.
 
 ### `restore-first`
 

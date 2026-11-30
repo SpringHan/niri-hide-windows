@@ -71,6 +71,12 @@ pub fn move_window_to_workspace(
     Ok(())
 }
 
+pub fn focus_window(window_id: u64) -> Result<(), String> {
+    let window_id = window_id.to_string();
+    run(&["action", "focus-window", "--id", &window_id])?;
+    Ok(())
+}
+
 fn json<T: DeserializeOwned>(args: &[&str]) -> Result<T, String> {
     let output = run(args)?;
     serde_json::from_str(&output)

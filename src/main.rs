@@ -119,7 +119,7 @@ fn restore() -> Result<(), String> {
     match entry {
         RestoreEntry::Separator => Ok(()),
         RestoreEntry::Window(window) => {
-            niri::move_window_to_workspace(window.id, &current.reference(), true)?;
+            move_to_workspace_and_focus(window.id, &current.reference())?;
             records.retain(|record| record.window_id != window.id);
             state::save(&records)?;
             println!("Restored \"{}\".", window.title);
@@ -152,11 +152,33 @@ fn restore_first() -> Result<(), String> {
         .map(|window| window.title.as_str())
         .unwrap_or("window");
 
-    niri::move_window_to_workspace(window_id, &current.reference(), true)?;
+    move_to_workspace_and_focus(window_id, &current.reference())?;
     records.remove(position);
     state::save(&records)?;
     println!("Restored \"{title}\".");
     Ok(())
+}
+
+/// `--focus true` only keeps an already-focused window focused; it does not focus a
+/// window moved from another workspace. Focus it explicitly afterwards.
+fn move_to_workspace_and_focus(window_id: u64, reference: &str) -> Result<(), String> {
+    niri::move_window_to_workspace(window_id, reference, true)?;
+    niri::focus_window(window_id)
+}
+
+/// Prefer a window hidden from the current workspace, but fall back to the oldest
+/// tracked window so `restore-first` always restores something when state is non-empty.
+fn restore_first_position(records: &[HiddenWindow], current: &Workspace) -> Option<usize> {
+    if records.is_empty() {
+        return None;
+    }
+
+    Some(
+        records
+            .iter()
+            .position(|record| state::was_in_workspace(record, current))
+            .unwrap_or(0),
+    )
 }
 
 fn stash_windows(workspaces: &[Workspace], windows: &[Window]) -> Vec<Window> {
