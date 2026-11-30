@@ -66,7 +66,8 @@ titles remain unambiguous. `--no-sort` preserves the required grouping.
 
 ### `restore-first`
 
-1. Read workspaces and windows, and prune records to windows still in stash.
+1. Read workspaces and windows, reject a focused `stash`, and prune records to windows
+   still in stash.
 2. Select the first record in hide order whose original workspace matches the focused
    workspace. If none matches, select the first record in the tracking file.
 3. Move and focus that window, remove its record, and save state. If the tracking file has
@@ -117,7 +118,7 @@ rules:
 
 - A workspace named `stash` must exist, or niri must be able to create it.
 - Hiding a window that is already in stash is rejected.
-- The interactive `restore` rejects a focused `stash`; `restore-first` simply finds no match.
+- The interactive `restore` and `restore-first` reject a focused `stash`.
 - Untracked windows in stash are still listed so they can be recovered.
 - Errors go to stderr with exit status 1. Cancellation and no-op paths exit 0.
 - There is no locking; concurrent invocations can overwrite each other's state updates.

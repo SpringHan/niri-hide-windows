@@ -131,6 +131,10 @@ fn restore() -> Result<(), String> {
 fn restore_first() -> Result<(), String> {
     let workspaces = niri::workspaces()?;
     let current = niri::focused_workspace(&workspaces)?;
+    if current.name.as_deref() == Some(niri::STASH_WORKSPACE) {
+        return Err("focus another workspace before restoring a window".to_owned());
+    }
+
     let stash_windows = stash_windows(&workspaces, &niri::windows()?);
 
     let mut records = state::load()?;
@@ -138,10 +142,7 @@ fn restore_first() -> Result<(), String> {
         state::save(&records)?;
     }
 
-    let Some(position) = records
-        .iter()
-        .position(|record| state::was_in_workspace(record, current))
-    else {
+    let Some(position) = restore_first_position(&records, current) else {
         return Ok(());
     };
 
@@ -415,5 +416,36 @@ mod tests {
 
         assert!(prune(&mut records, &stash));
         assert_eq!(records, vec![record(2, 2, Some("browser"))]);
+    }
+
+    #[test]
+    fn restore_first_prefers_current_workspace_over_topmost() {
+        let records = vec![record(1, 2, Some("browser")), record(2, 1, Some("code"))];
+
+        assert_eq!(
+            restore_first_position(&records, &workspace(Some("code"), 1)),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn restore_first_falls_back_to_the_topmost_record() {
+        let records = vec![
+            record(1, 2, Some("browser")),
+            record(2, 3, Some("application")),
+        ];
+
+        assert_eq!(
+            restore_first_position(&records, &workspace(Some("code"), 1)),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn restore_first_does_nothing_without_records() {
+        assert_eq!(
+            restore_first_position(&[], &workspace(Some("code"), 1)),
+            None
+        );
     }
 }

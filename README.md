@@ -2,7 +2,8 @@
 
 Hide and restore windows in [niri](https://github.com/YaLTeR/niri) by moving them to a
 named `stash` workspace. Restoring is a `fuzzel` picker; `restore-first` brings back the
-oldest window hidden from the current workspace without any UI.
+oldest window hidden from the current workspace, falling back to the oldest tracked window,
+without any UI.
 
 The tool has no daemon and talks to niri by running `niri msg ...`. Between invocations it
 keeps only a small tracking file.
@@ -48,8 +49,9 @@ focused, and removed from the tracking file.
 
 ### `restore-first`
 
-Restores the oldest tracked window that was hidden from the current workspace, without
-showing a picker. Does nothing if there is no such window.
+Restores and focuses the oldest tracked window that was hidden from the current workspace,
+without showing a picker. If no tracked window came from the current workspace, it restores
+the oldest tracked window instead. Does nothing only when there are no tracked windows.
 
 ## Tracking
 
