@@ -167,19 +167,13 @@ fn move_to_workspace_and_focus(window_id: u64, reference: &str) -> Result<(), St
     niri::focus_window(window_id)
 }
 
-/// Prefer a window hidden from the current workspace, but fall back to the oldest
-/// tracked window so `restore-first` always restores something when state is non-empty.
+/// Prefer the newest window hidden from the current workspace, but fall back to the
+/// newest tracked window. Records are appended on hide, so the end of the file is newest.
 fn restore_first_position(records: &[HiddenWindow], current: &Workspace) -> Option<usize> {
-    if records.is_empty() {
-        return None;
-    }
-
-    Some(
-        records
-            .iter()
-            .position(|record| state::was_in_workspace(record, current))
-            .unwrap_or(0),
-    )
+    records
+        .iter()
+        .rposition(|record| state::was_in_workspace(record, current))
+        .or_else(|| records.len().checked_sub(1))
 }
 
 fn stash_windows(workspaces: &[Workspace], windows: &[Window]) -> Vec<Window> {
@@ -419,17 +413,31 @@ mod tests {
     }
 
     #[test]
-    fn restore_first_prefers_current_workspace_over_topmost() {
-        let records = vec![record(1, 2, Some("browser")), record(2, 1, Some("code"))];
+    fn restore_first_prefers_current_workspace_over_newest() {
+        let records = vec![record(1, 1, Some("code")), record(2, 2, Some("browser"))];
 
         assert_eq!(
             restore_first_position(&records, &workspace(Some("code"), 1)),
-            Some(1)
+            Some(0)
         );
     }
 
     #[test]
-    fn restore_first_falls_back_to_the_topmost_record() {
+    fn restore_first_picks_the_newest_matching_record() {
+        let records = vec![
+            record(1, 1, Some("code")),
+            record(2, 2, Some("browser")),
+            record(3, 1, Some("code")),
+        ];
+
+        assert_eq!(
+            restore_first_position(&records, &workspace(Some("code"), 1)),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn restore_first_falls_back_to_the_newest_record() {
         let records = vec![
             record(1, 2, Some("browser")),
             record(2, 3, Some("application")),
@@ -437,7 +445,7 @@ mod tests {
 
         assert_eq!(
             restore_first_position(&records, &workspace(Some("code"), 1)),
-            Some(0)
+            Some(1)
         );
     }
 

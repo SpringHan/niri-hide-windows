@@ -68,8 +68,9 @@ titles remain unambiguous. `--no-sort` preserves the required grouping.
 
 1. Read workspaces and windows, reject a focused `stash`, and prune records to windows
    still in stash.
-2. Select the first record in hide order whose original workspace matches the focused
-   workspace. If none matches, select the first record in the tracking file.
+2. Select the last record whose original workspace matches the focused workspace, i.e. the
+   newest window hidden from it. If none matches, select the last record in the tracking
+   file.
 3. Move and focus that window, remove its record, and save state. If the tracking file has
    no usable record, do nothing and exit successfully.
 
@@ -93,7 +94,8 @@ windows are tracked.
 ```
 
 - `workspace_name` is `null` for unnamed workspaces.
-- Records are stored in hide order; `restore-first` relies on that order.
+- Records are stored in hide order: oldest first, newest last. `restore-first` relies on
+  this order and searches from the end.
 - Writes go to a uniquely named temporary file in `/tmp` created with `create_new`, then
   rename over the target. Empty state removes the file. This avoids half-written files
   and following a symlink planted in the shared `/tmp` directory.
